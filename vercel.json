@@ -1,12 +1,3 @@
 {
-  "rewrites": [
-    { "source": "/", "destination": "/api/index.py" },
-    { "source": "/jobs", "destination": "/api/index.py" },
-    { "source": "/api/(.*)", "destination": "/api/index.py" }
-  ],
-  "functions": {
-    "api/index.py": {
-      "includeFiles": "{data/jobs.json,index.html}"
-    }
-  }
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index.py" }]
 }
