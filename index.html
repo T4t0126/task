@@ -3,99 +3,410 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fresher Job Feed</title>
+<title>Fresher Job Feed — Entry-Level Roles (0–1 Yrs)</title>
 <style>
-  :root{--bg:#f6f7fb;--card:#fff;--ink:#14161f;--muted:#6b7280;--accent:#4f46e5;--border:#e5e7eb}
+  :root{
+    --bg:#f8fafc;
+    --surface:#ffffff;
+    --surface-subtle:#f1f5f9;
+    --ink:#0f172a;
+    --ink-secondary:#475569;
+    --muted:#64748b;
+    --accent:#4f46e5;
+    --accent-hover:#4338ca;
+    --accent-soft:#eef2ff;
+    --accent-ring:rgba(79,70,229,0.16);
+    --success-bg:#ecfdf5;
+    --success-ink:#047857;
+    --border:#e2e8f0;
+    --border-hover:#cbd5e1;
+    --shadow-sm:0 1px 2px rgba(15,23,42,0.04);
+    --shadow-md:0 6px 18px -4px rgba(15,23,42,0.08),0 2px 6px -2px rgba(15,23,42,0.04);
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-  header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--border);padding:14px 16px;z-index:10}
-  h1{font-size:20px;margin:0 0 4px}
-  .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+  html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+  }
+  .container{width:100%;max-width:840px;margin:0 auto}
+
+  /* Sticky Top Header */
+  header{
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:rgba(255,255,255,0.92);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+    padding:14px 16px 16px;
+  }
+  .brand-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .logo{
+    width:36px;height:36px;border-radius:10px;flex-shrink:0;
+    background:linear-gradient(135deg,#4f46e5 0%,#6366f1 100%);
+    color:#fff;display:grid;place-items:center;
+    box-shadow:0 2px 8px rgba(79,70,229,0.28);
+  }
+  .brand h1{font-size:18px;font-weight:700;letter-spacing:-0.02em;margin:0;color:var(--ink)}
+  .brand .sub{color:var(--muted);font-size:12.5px;margin:1px 0 0}
+  .badge-pill{
+    flex-shrink:0;
+    font-size:12px;font-weight:600;
+    color:var(--accent);background:var(--accent-soft);
+    border:1px solid #e0e7ff;
+    padding:4px 10px;border-radius:999px;
+    white-space:nowrap;
+  }
+
+  /* Controls */
   .controls{display:flex;flex-direction:column;gap:8px}
-  input,select{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;font-size:16px;background:#fff}
-  input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
-  main{padding:16px;max-width:720px;margin:0 auto}
-  .count{color:var(--muted);font-size:13px;margin:0 2px 12px}
-  .job{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px}
-  .job h2{font-size:16px;margin:0 0 2px}
-  .company{color:var(--accent);font-weight:600;font-size:14px}
-  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .tag{font-size:12px;background:#eef2ff;color:#3730a3;border-radius:999px;padding:3px 9px}
-  .tag.exp{background:#ecfdf5;color:#065f46}
-  .empty,.loading{text-align:center;color:var(--muted);padding:40px 16px}
-  a{color:var(--accent);text-decoration:none;font-weight:600}
-  @media (min-width:640px){.controls{flex-direction:row}.controls input{flex:2}.controls select{flex:1}}
+  .field{position:relative;flex:1}
+  .field-icon{
+    position:absolute;left:12px;top:50%;transform:translateY(-50%);
+    color:var(--muted);pointer-events:none;display:flex;align-items:center;
+  }
+  input,select{
+    width:100%;height:42px;
+    padding:0 12px 0 38px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    font-size:14.5px;font-family:inherit;color:var(--ink);
+    background:var(--surface);
+    box-shadow:var(--shadow-sm);
+    transition:border-color .15s ease,box-shadow .15s ease;
+  }
+  input::placeholder{color:#94a3b8}
+  select{
+    appearance:none;-webkit-appearance:none;
+    padding-right:36px;cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 11px center;
+  }
+  input:hover,select:hover{border-color:var(--border-hover)}
+  input:focus,select:focus{
+    outline:none;
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px var(--accent-ring);
+  }
+
+  /* Main Content */
+  main{padding:18px 16px 48px}
+  .toolbar{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:12px;margin:0 2px 14px;min-height:28px;
+  }
+  .count{color:var(--ink-secondary);font-size:13px;font-weight:500;margin:0}
+  .count strong{color:var(--ink);font-weight:600}
+  .clear-btn{
+    display:none;align-items:center;gap:5px;
+    border:1px solid var(--border);background:var(--surface);
+    color:var(--ink-secondary);font-size:12.5px;font-weight:500;
+    padding:4px 10px;border-radius:8px;cursor:pointer;font-family:inherit;
+    transition:all .15s ease;
+  }
+  .clear-btn:hover{border-color:var(--border-hover);color:var(--ink);background:var(--surface-subtle)}
+  .clear-btn.visible{display:inline-flex}
+
+  /* Job Cards */
+  .list{display:flex;flex-direction:column;gap:10px}
+  .job{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:16px;
+    box-shadow:var(--shadow-sm);
+    transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
+  }
+  .job:hover{
+    border-color:var(--border-hover);
+    box-shadow:var(--shadow-md);
+    transform:translateY(-1px);
+  }
+  .job-top{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+  }
+  .job-head{display:flex;align-items:flex-start;gap:12px;min-width:0}
+  .avatar{
+    width:40px;height:40px;border-radius:10px;flex-shrink:0;
+    display:grid;place-items:center;
+    font-size:14px;font-weight:700;letter-spacing:-0.02em;
+    border:1px solid rgba(15,23,42,0.06);
+  }
+  .job-titles{min-width:0}
+  .job h2{
+    font-size:15.5px;font-weight:650;letter-spacing:-0.01em;
+    margin:0 0 2px;color:var(--ink);line-height:1.35;
+  }
+  .company{color:var(--ink-secondary);font-weight:500;font-size:13.5px}
+
+  .apply-btn{
+    flex-shrink:0;
+    display:inline-flex;align-items:center;gap:5px;
+    padding:7px 12px;border-radius:9px;
+    background:var(--accent-soft);color:var(--accent);
+    font-size:13px;font-weight:600;text-decoration:none;
+    border:1px solid transparent;
+    transition:background .15s ease,color .15s ease,border-color .15s ease;
+    white-space:nowrap;
+  }
+  .apply-btn:hover{
+    background:var(--accent);color:#fff;
+  }
+
+  .meta{
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+    margin-top:12px;padding-top:11px;
+    border-top:1px solid #f1f5f9;
+  }
+  .tag{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:12px;font-weight:500;
+    background:var(--surface-subtle);color:var(--ink-secondary);
+    border-radius:999px;padding:3px 10px;
+    font-variant-numeric:tabular-nums;
+  }
+  .tag.exp{background:var(--success-bg);color:var(--success-ink);font-weight:600}
+  .tag.date{margin-left:auto;background:transparent;color:var(--muted);padding-right:2px}
+
+  /* Empty & Loading States */
+  .state-card{
+    background:var(--surface);border:1px dashed var(--border-hover);
+    border-radius:14px;padding:44px 20px;text-align:center;color:var(--muted);
+  }
+  .state-card svg{color:#94a3b8;margin-bottom:8px}
+  .state-card h3{margin:0 0 4px;font-size:15px;color:var(--ink)}
+  .state-card p{margin:0;font-size:13.5px}
+  .skeleton{
+    height:108px;border-radius:14px;border:1px solid var(--border);
+    background:linear-gradient(90deg,#fff 25%,#f1f5f9 50%,#fff 75%);
+    background-size:200% 100%;
+    animation:shimmer 1.3s infinite linear;
+  }
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+  /* Mobile Tweaks */
+  @media (max-width:520px){
+    .job-top{flex-direction:column;gap:10px}
+    .apply-btn{width:100%;justify-content:center;padding:9px 12px}
+    .tag.date{margin-left:0}
+  }
+  @media (min-width:640px){
+    header{padding:16px 24px 18px}
+    main{padding:22px 24px 56px}
+    .brand h1{font-size:20px}
+    .controls{flex-direction:row;gap:10px}
+    .field-search{flex:2}
+    .field-city{flex:1}
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>🎓 Fresher Job Feed</h1>
-  <p class="sub">Jobs accepting 0–1 years of experience, cleaned &amp; de-duplicated.</p>
-  <div class="controls">
-    <input id="q" type="search" placeholder="Search role… e.g. analyst" aria-label="Search role">
-    <select id="city" aria-label="Filter by city"><option value="">All cities</option></select>
+  <div class="container">
+    <div class="brand-row">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Fresher Job Feed</h1>
+          <p class="sub">Curated entry-level roles accepting 0–1 years of experience</p>
+        </div>
+      </div>
+      <span class="badge-pill" id="header-badge">0–1 yrs</span>
+    </div>
+
+    <div class="controls">
+      <div class="field field-search">
+        <span class="field-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+        </span>
+        <input id="q" type="search" placeholder="Search role… e.g. analyst, developer" aria-label="Search role">
+      </div>
+      <div class="field field-city">
+        <span class="field-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+          </svg>
+        </span>
+        <select id="city" aria-label="Filter by city"><option value="">All cities</option></select>
+      </div>
+    </div>
   </div>
 </header>
-<main>
-  <p class="count" id="count"></p>
-  <div id="list"><p class="loading">Loading jobs…</p></div>
+
+<main class="container">
+  <div class="toolbar">
+    <p class="count" id="count">Loading roles…</p>
+    <button type="button" class="clear-btn" id="clear-btn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+      </svg>
+      Reset filters
+    </button>
+  </div>
+  <div id="list" class="list">
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+  </div>
 </main>
+
 <script>
 // Mirrors jobfeed/feed.py: alias-aware city normalisation, lowest-number
 // experience parsing, case-insensitive dedupe by company+title+city.
 const CITY_ALIASES = {"bangalore":"Bengaluru","gurgaon":"Gurugram","delhi":"New Delhi","navi mumbai":"Mumbai"};
-const normCity = c => { const t=(c||"").trim(); return CITY_ALIASES[t.toLowerCase()] || t.replace(/\b\w/g, ch => ch.toUpperCase()); };
+const normCity = c => {
+  const t = (c || "").trim();
+  return CITY_ALIASES[t.toLowerCase()] || t.toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase());
+};
 function minYears(exp){
-  const e=(exp||"").toLowerCase();
-  if(e.includes("fresher")||e.includes("intern")) return 0;
-  const nums=e.match(/\d+/g); return nums ? parseInt(nums[0],10) : null;
+  const e = (exp || "").toLowerCase();
+  if(e.includes("fresher") || e.includes("intern")) return 0;
+  const nums = e.match(/\d+/g);
+  return nums ? parseInt(nums[0], 10) : null;
 }
-const isFresher = j => { const y=minYears(j.experience); return y!==null && y<=1; };
+const isFresher = j => { const y = minYears(j.experience); return y !== null && y <= 1; };
 function dedupe(jobs){
-  const seen=new Set(), out=[];
+  const seen = new Set(), out = [];
   for(const j of jobs){
-    const k=[(j.company||"").trim().toLowerCase(),(j.title||"").trim().toLowerCase(),normCity(j.city).toLowerCase()].join("|");
+    const k = [(j.company||"").trim().toLowerCase(), (j.title||"").trim().toLowerCase(), normCity(j.city).toLowerCase()].join("|");
     if(!seen.has(k)){ seen.add(k); out.push(j); }
   }
   return out;
 }
-let FEED=[];
-const listEl=document.getElementById("list"), cityEl=document.getElementById("city"),
-      qEl=document.getElementById("q"), countEl=document.getElementById("count");
-function render(){
-  const city=cityEl.value, q=qEl.value.trim().toLowerCase();
-  const rows=FEED.filter(j=>(!city||j.city===city)&&(!q||j.title.toLowerCase().includes(q)));
-  countEl.textContent=`${rows.length} fresher job${rows.length===1?"":"s"}`;
-  listEl.innerHTML = rows.length ? rows.map(j=>`
-    <article class="job">
-      <h2>${j.title}</h2><div class="company">${j.company}</div>
-      <div class="meta"><span class="tag">📍 ${j.city}</span><span class="tag exp">${j.experience}</span><span class="tag">${j.posted_on}</span></div>
-      <p style="margin:10px 0 0"><a href="${j.url}" target="_blank" rel="noopener">View job →</a></p>
-    </article>`).join("")
-    : `<p class="empty">No jobs match. Try clearing the filters.</p>`;
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const AVATAR_PALETTES = [
+  ["#eef2ff","#4338ca"],["#ecfdf5","#047857"],["#eff6ff","#1d4ed8"],
+  ["#fdf2f8","#be185d"],["#fff7ed","#c2410c"],["#f5f3ff","#6d28d9"]
+];
+function avatarStyle(company){
+  let h = 0;
+  for(let i = 0; i < company.length; i++) h = (h * 31 + company.charCodeAt(i)) >>> 0;
+  const [bg, fg] = AVATAR_PALETTES[h % AVATAR_PALETTES.length];
+  return `background:${bg};color:${fg}`;
 }
-// Prefer live backend (filters already applied server-side); fall back to raw JSON (GitHub Pages / static hosting).
+function initials(company){
+  const parts = String(company || "?").trim().split(/\s+/);
+  return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0].slice(0, 2).toUpperCase();
+}
+function fmtDate(iso){
+  if(!iso) return "";
+  const d = new Date(iso + "T00:00:00");
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"});
+}
+
+let FEED = [];
+const listEl = document.getElementById("list"),
+      cityEl = document.getElementById("city"),
+      qEl = document.getElementById("q"),
+      countEl = document.getElementById("count"),
+      clearBtn = document.getElementById("clear-btn"),
+      headerBadge = document.getElementById("header-badge");
+
+function render(){
+  const city = cityEl.value, q = qEl.value.trim().toLowerCase();
+  const hasFilter = Boolean(city || q);
+  clearBtn.classList.toggle("visible", hasFilter);
+
+  const rows = FEED.filter(j => (!city || j.city === city) && (!q || (j.title || "").toLowerCase().includes(q)));
+  countEl.innerHTML = hasFilter
+    ? `Showing <strong>${rows.length}</strong> of ${FEED.length} fresher jobs`
+    : `<strong>${rows.length}</strong> fresher job${rows.length === 1 ? "" : "s"} available`;
+
+  listEl.innerHTML = rows.length ? rows.map(j => `
+    <article class="job">
+      <div class="job-top">
+        <div class="job-head">
+          <div class="avatar" style="${avatarStyle(j.company || "")}" aria-hidden="true">${esc(initials(j.company))}</div>
+          <div class="job-titles">
+            <h2>${esc(j.title)}</h2>
+            <div class="company">${esc(j.company)}</div>
+          </div>
+        </div>
+        <a class="apply-btn" href="${esc(j.url)}" target="_blank" rel="noopener noreferrer">
+          View role
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
+          </svg>
+        </a>
+      </div>
+      <div class="meta">
+        <span class="tag">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+          </svg>
+          ${esc(j.city)}
+        </span>
+        <span class="tag exp">${esc(j.experience)}</span>
+        <span class="tag date">Posted ${esc(fmtDate(j.posted_on))}</span>
+      </div>
+    </article>`).join("") : `
+    <div class="state-card">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+      </svg>
+      <h3>No matching roles found</h3>
+      <p>Try adjusting your search keywords or clearing the city filter.</p>
+    </div>`;
+}
+
+// Prefer live backend; fall back to raw JSON (GitHub Pages / static hosting).
 async function loadJobs(){
   try{
-    const params=new URLSearchParams();
-    if(cityEl.value) params.set("city",cityEl.value);
-    if(qEl.value.trim()) params.set("q",qEl.value.trim());
-    const qs=params.toString(), r=await fetch("/jobs"+(qs?"?"+qs:""));
-    if(r.ok){ const d=await r.json(); if(Array.isArray(d)) return d.map(j=>({...j,city:normCity(j.city)})); }
+    const r = await fetch("/jobs");
+    if(r.ok){
+      const d = await r.json();
+      if(Array.isArray(d)) return d.map(j => ({...j, city: normCity(j.city)}));
+    }
     throw new Error("api");
   }catch(_){
-    const r=await fetch("data/jobs.json"); const jobs=await r.json();
-    return dedupe(jobs).filter(isFresher).map(j=>({...j,city:normCity(j.city)}));
+    const r = await fetch("data/jobs.json");
+    const jobs = await r.json();
+    return dedupe(jobs).filter(isFresher).map(j => ({...j, city: normCity(j.city)}));
   }
 }
-qEl.addEventListener("input",render); cityEl.addEventListener("change",render);
-loadJobs().then(feed=>{
-  FEED=feed.sort((a,b)=>String(b.posted_on).localeCompare(String(a.posted_on)));
-  [...new Set(FEED.map(j=>j.city))].sort().forEach(c=>{
-    if(![...cityEl.options].some(o=>o.value===c)){ const o=document.createElement("option"); o.value=c; o.textContent=c; cityEl.appendChild(o); }
+
+qEl.addEventListener("input", render);
+cityEl.addEventListener("change", render);
+clearBtn.addEventListener("click", () => { qEl.value = ""; cityEl.value = ""; render(); qEl.focus(); });
+
+loadJobs().then(feed => {
+  FEED = feed.sort((a, b) => String(b.posted_on).localeCompare(String(a.posted_on)));
+  headerBadge.textContent = `${FEED.length} roles · 0–1 yrs`;
+  [...new Set(FEED.map(j => j.city))].sort().forEach(c => {
+    if(![...cityEl.options].some(o => o.value === c)){
+      const o = document.createElement("option");
+      o.value = c; o.textContent = c;
+      cityEl.appendChild(o);
+    }
   });
   render();
-}).catch(()=>{ listEl.innerHTML=`<p class="empty">Could not load jobs.<br>Serve this page over HTTP (e.g. Vercel or GitHub Pages), not file://.</p>`; });
+}).catch(() => {
+  countEl.textContent = "";
+  listEl.innerHTML = `
+    <div class="state-card">
+      <h3>Unable to load job feed</h3>
+      <p>Serve this page over HTTP (e.g. Vercel, GitHub Pages, or <code>python app.py</code>), not <code>file://</code>.</p>
+    </div>`;
+});
 </script>
 </body>
 </html>
