@@ -90,12 +90,13 @@ def _index_response():
 @app.route("/", defaults={"path": ""})
 @app.route("/<path:path>")
 def dispatch(path=""):
-    # Vercel may hand the function a rewritten path (e.g. /api/index.py),
-    # so dispatch on the trailing segment instead of exact route matches.
+    # Vercel rewrites /jobs and /api/info to /api/index.py?__route=...
+    # so check __route first, then fall back to path matching for local runs.
+    route = request.args.get("__route", "")
     p = "/" + path.strip("/")
-    if p.endswith("/jobs"):
+    if route == "jobs" or p.endswith("/jobs"):
         return _jobs_response()
-    if p.endswith("/api/info") or p.endswith("/info"):
+    if route == "info" or p.endswith("/api/info") or p.endswith("/info"):
         return _info_response()
     if p.endswith("/data/jobs.json"):
         return jsonify(JOBS)
