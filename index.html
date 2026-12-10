@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fresher Job Feed</title>
+<style>
+  :root{--bg:#f6f7fb;--card:#fff;--ink:#14161f;--muted:#6b7280;--accent:#4f46e5;--border:#e5e7eb}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--border);padding:14px 16px;z-index:10}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+  .controls{display:flex;flex-direction:column;gap:8px}
+  input,select{width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;font-size:16px;background:#fff}
+  input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+  main{padding:16px;max-width:720px;margin:0 auto}
+  .count{color:var(--muted);font-size:13px;margin:0 2px 12px}
+  .job{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  .job h2{font-size:16px;margin:0 0 2px}
+  .company{color:var(--accent);font-weight:600;font-size:14px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tag{font-size:12px;background:#eef2ff;color:#3730a3;border-radius:999px;padding:3px 9px}
+  .tag.exp{background:#ecfdf5;color:#065f46}
+  .empty,.loading{text-align:center;color:var(--muted);padding:40px 16px}
+  a{color:var(--accent);text-decoration:none;font-weight:600}
+  @media (min-width:640px){.controls{flex-direction:row}.controls input{flex:2}.controls select{flex:1}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎓 Fresher Job Feed</h1>
+  <p class="sub">Jobs accepting 0–1 years of experience, cleaned &amp; de-duplicated.</p>
+  <div class="controls">
+    <input id="q" type="search" placeholder="Search role… e.g. analyst" aria-label="Search role">
+    <select id="city" aria-label="Filter by city"><option value="">All cities</option></select>
+  </div>
+</header>
+<main>
+  <p class="count" id="count"></p>
+  <div id="list"><p class="loading">Loading jobs…</p></div>
+</main>
+<script>
+// Mirrors jobfeed/feed.py: alias-aware city normalisation, lowest-number
+// experience parsing, case-insensitive dedupe by company+title+city.
+const CITY_ALIASES = {"bangalore":"Bengaluru","gurgaon":"Gurugram","delhi":"New Delhi","navi mumbai":"Mumbai"};
+const normCity = c => { const t=(c||"").trim(); return CITY_ALIASES[t.toLowerCase()] || t.replace(/\b\w/g, ch => ch.toUpperCase()); };
+function minYears(exp){
+  const e=(exp||"").toLowerCase();
+  if(e.includes("fresher")||e.includes("intern")) return 0;
+  const nums=e.match(/\d+/g); return nums ? parseInt(nums[0],10) : null;
+}
+const isFresher = j => { const y=minYears(j.experience); return y!==null && y<=1; };
+function dedupe(jobs){
+  const seen=new Set(), out=[];
+  for(const j of jobs){
+    const k=[(j.company||"").trim().toLowerCase(),(j.title||"").trim().toLowerCase(),normCity(j.city).toLowerCase()].join("|");
+    if(!seen.has(k)){ seen.add(k); out.push(j); }
+  }
+  return out;
+}
+let FEED=[];
+const listEl=document.getElementById("list"), cityEl=document.getElementById("city"),
+      qEl=document.getElementById("q"), countEl=document.getElementById("count");
+function render(){
+  const city=cityEl.value, q=qEl.value.trim().toLowerCase();
+  const rows=FEED.filter(j=>(!city||j.city===city)&&(!q||j.title.toLowerCase().includes(q)));
+  countEl.textContent=`${rows.length} fresher job${rows.length===1?"":"s"}`;
+  listEl.innerHTML = rows.length ? rows.map(j=>`
+    <article class="job">
+      <h2>${j.title}</h2><div class="company">${j.company}</div>
+      <div class="meta"><span class="tag">📍 ${j.city}</span><span class="tag exp">${j.experience}</span><span class="tag">${j.posted_on}</span></div>
+      <p style="margin:10px 0 0"><a href="${j.url}" target="_blank" rel="noopener">View job →</a></p>
+    </article>`).join("")
+    : `<p class="empty">No jobs match. Try clearing the filters.</p>`;
+}
+qEl.addEventListener("input",render); cityEl.addEventListener("change",render);
+fetch("data/jobs.json").then(r=>r.json()).then(jobs=>{
+  FEED=dedupe(jobs).filter(isFresher).map(j=>({...j,city:normCity(j.city)}))
+    .sort((a,b)=>String(b.posted_on).localeCompare(String(a.posted_on)));
+  [...new Set(FEED.map(j=>j.city))].sort().forEach(c=>{
+    const o=document.createElement("option"); o.value=c; o.textContent=c; cityEl.appendChild(o);
+  });
+  render();
+}).catch(()=>{ listEl.innerHTML=`<p class="empty">Could not load jobs.<br>Serve this page over HTTP (e.g. GitHub Pages), not file://.</p>`; });
+</script>
+</body>
+</html>
