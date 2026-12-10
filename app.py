@@ -6,7 +6,7 @@ Optional: fresher_only=0 to include experienced posts.
 """
 import os
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 
 from jobfeed.feed import load, search
 
@@ -30,6 +30,17 @@ def jobs():
 
 @app.get("/")
 def index():
+    base = os.path.dirname(os.path.abspath(__file__))
+    return send_from_directory(base, "index.html")
+
+
+@app.get("/data/jobs.json")
+def raw_jobs():
+    return jsonify(JOBS)
+
+
+@app.get("/api/info")
+def info():
     return jsonify(
         {
             "service": "fresher job feed",

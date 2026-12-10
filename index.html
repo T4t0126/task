@@ -74,15 +74,28 @@ function render(){
     </article>`).join("")
     : `<p class="empty">No jobs match. Try clearing the filters.</p>`;
 }
+// Prefer live backend (filters already applied server-side); fall back to raw JSON (GitHub Pages / static hosting).
+async function loadJobs(){
+  try{
+    const params=new URLSearchParams();
+    if(cityEl.value) params.set("city",cityEl.value);
+    if(qEl.value.trim()) params.set("q",qEl.value.trim());
+    const qs=params.toString(), r=await fetch("/jobs"+(qs?"?"+qs:""));
+    if(r.ok){ const d=await r.json(); if(Array.isArray(d)) return d.map(j=>({...j,city:normCity(j.city)})); }
+    throw new Error("api");
+  }catch(_){
+    const r=await fetch("data/jobs.json"); const jobs=await r.json();
+    return dedupe(jobs).filter(isFresher).map(j=>({...j,city:normCity(j.city)}));
+  }
+}
 qEl.addEventListener("input",render); cityEl.addEventListener("change",render);
-fetch("data/jobs.json").then(r=>r.json()).then(jobs=>{
-  FEED=dedupe(jobs).filter(isFresher).map(j=>({...j,city:normCity(j.city)}))
-    .sort((a,b)=>String(b.posted_on).localeCompare(String(a.posted_on)));
+loadJobs().then(feed=>{
+  FEED=feed.sort((a,b)=>String(b.posted_on).localeCompare(String(a.posted_on)));
   [...new Set(FEED.map(j=>j.city))].sort().forEach(c=>{
-    const o=document.createElement("option"); o.value=c; o.textContent=c; cityEl.appendChild(o);
+    if(![...cityEl.options].some(o=>o.value===c)){ const o=document.createElement("option"); o.value=c; o.textContent=c; cityEl.appendChild(o); }
   });
   render();
-}).catch(()=>{ listEl.innerHTML=`<p class="empty">Could not load jobs.<br>Serve this page over HTTP (e.g. GitHub Pages), not file://.</p>`; });
+}).catch(()=>{ listEl.innerHTML=`<p class="empty">Could not load jobs.<br>Serve this page over HTTP (e.g. Vercel or GitHub Pages), not file://.</p>`; });
 </script>
 </body>
 </html>
