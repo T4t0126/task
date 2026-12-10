@@ -52,8 +52,7 @@ fetch("/jobs").then(r=>r.json()).then(jobs=>{[...new Set(jobs.map(j=>j.city))].s
 </script></body></html>"""
 
 
-@app.get("/jobs")
-def jobs():
+def _jobs_response():
     fresher_only = request.args.get("fresher_only", "1") not in ("0", "false", "no")
     return jsonify(
         search(
@@ -65,8 +64,18 @@ def jobs():
     )
 
 
-@app.get("/")
-def index():
+def _info_response():
+    return jsonify(
+        {
+            "service": "fresher job feed",
+            "usage": "GET /jobs?city=Pune&q=analyst",
+            "count_total": len(JOBS),
+            "count_fresher": len(search(JOBS)),
+        }
+    )
+
+
+def _index_response():
     # index.html may sit next to this function when Vercel bundles it;
     # check the likely locations before falling back to the embedded page.
     here = os.path.dirname(os.path.abspath(__file__))
@@ -78,18 +87,16 @@ def index():
     return Response(FALLBACK_PAGE, mimetype="text/html")
 
 
-@app.get("/data/jobs.json")
-def raw_jobs():
-    return jsonify(JOBS)
-
-
-@app.get("/api/info")
-def info():
-    return jsonify(
-        {
-            "service": "fresher job feed",
-            "usage": "GET /jobs?city=Pune&q=analyst",
-            "count_total": len(JOBS),
-            "count_fresher": len(search(JOBS)),
-        }
-    )
+@app.route("/", defaults={"path": ""})
+@app.route("/<path:path>")
+def dispatch(path=""):
+    # Vercel may hand the function a rewritten path (e.g. /api/index.py),
+    # so dispatch on the trailing segment instead of exact route matches.
+    p = "/" + path.strip("/")
+    if p.endswith("/jobs"):
+        return _jobs_response()
+    if p.endswith("/api/info") or p.endswith("/info"):
+        return _info_response()
+    if p.endswith("/data/jobs.json"):
+        return jsonify(JOBS)
+    return _index_response()
